@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Adversarial test suite (Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Syntax check
+        run: python -m py_compile scripts/catchup.py
+      - name: Version smoke test
+        run: python scripts/catchup.py --version
+      - name: Adversarial tests (67 tests, 17 categories)
+        run: python -m unittest discover -s tests -v
+
+  selfcheck:
+    name: Self-check (run catchup on this repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: First-visit fingerprint on this repo
+        run: python scripts/catchup.py brief --root . --full
+      - name: Checkpoint then verify up-to-date verdict
+        run: |
+          python scripts/catchup.py init --root . --label "ci self-check"
+          python scripts/catchup.py status --root .
+          python scripts/catchup.py brief --root . | grep -q "up to date"
+
+  zero-deps:
+    name: Zero-dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No requirements files, no imports outside the stdlib
+        run: |
+          test -z "$(find . -path ./.git -prune -o \( -name 'requirements*.txt' -o -name 'Pipfile' -o -name 'pyproject.toml' \) -print)"
+          python - <<'EOF'
+          import ast, pathlib, sys
+          allowed = set(sys.stdlib_module_names) | {"catchup", "helpers"}
+          for path in ("scripts/catchup.py", "tests/test_catchup.py",
+                       "tests/helpers.py"):
+              tree = ast.parse(pathlib.Path(path).read_text())
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      for alias in node.names:
+                          root = alias.name.split(".")[0]
+                          assert root in allowed, f"{path}: non-stdlib import {alias.name}"
+                  elif isinstance(node, ast.ImportFrom):
+                      if node.level == 0 and node.module:
+                          root = node.module.split(".")[0]
+                          assert root in allowed, f"{path}: non-stdlib import {node.module}"
+          print("zero-dependency audit: PASS")
+          EOF
