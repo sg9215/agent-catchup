@@ -129,5 +129,5 @@ Never invent a briefing if the tool fails: report the error to the user.
 
 ## Requirements
 
-Python 3.9+, git 2.32+ (recommended; the tool degrades gracefully on
+Python 3.10+, git 2.32+ (recommended; the tool degrades gracefully on
 older git). Zero third-party dependencies. Tested on Linux and macOS.

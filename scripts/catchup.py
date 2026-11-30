@@ -28,7 +28,7 @@ agent-catchup answers the question safely:
     prompts disabled, timeouts and output caps enforced.
 
 The tool is read-only apart from its own state file, makes no network
-calls, and has zero dependencies beyond Python 3.9+ and git 2.32+.
+calls, and has zero dependencies beyond Python 3.10+ and git 2.32+.
 
 Exit codes: 0 success, 1 error, 2 usage error.
 """

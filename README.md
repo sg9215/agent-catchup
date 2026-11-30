@@ -8,7 +8,7 @@ compact, structured, injection-hardened briefing backed by a per-repo
 checkpoint.
 
 [![CI](https://github.com/sg9215/agent-catchup/actions/workflows/ci.yml/badge.svg)](https://github.com/sg9215/agent-catchup/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](CHANGELOG.md)
 [![Network](https://img.shields.io/badge/network-none-success)](references/security-model.md)
 [![Tests](https://img.shields.io/badge/tests-67%20adversarial-red)](tests/test_catchup.py)
